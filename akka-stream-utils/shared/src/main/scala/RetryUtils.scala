@@ -19,6 +19,7 @@ object RetryUtils {
                               message: Throwable => Log.Message = exception => s"$exception",
                               restartSettings: RestartSettings = defaultRestartSettings,
                               failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+                              finalFailureLogLevel: Log.Level = Log.Level.Error,
                             )(
                               implicit mat: Materializer,
                               ec: ExecutionContext,
@@ -60,7 +61,7 @@ object RetryUtils {
 
     eventualDone.onComplete {
       case Failure(exception) =>
-        log.log(Log.Level.Error)(Log.Message(s"$tag") + message(exception))
+        log.log(finalFailureLogLevel)(Log.Message(s"$tag") + message(exception))
       case _ =>
     }
     supervisorSource
@@ -72,13 +73,14 @@ object RetryUtils {
                             message: Throwable => Log.Message = exception => s"$exception",
                             restartSettings: RestartSettings = defaultRestartSettings,
                             failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+                            finalFailureLogLevel: Log.Level = Log.Level.Error,
                           )(
                             implicit mat: Materializer,
                             ec: ExecutionContext,
                             log: IzLogger,
                             pos: CodePositionMaterializer
                           ): Source[T, NotUsed] =
-    retryWithBackoff(() => Source.future(future()), tag, message, restartSettings, failWithoutRetry)
+    retryWithBackoff(() => Source.future(future()), tag, message, restartSettings, failWithoutRetry, finalFailureLogLevel)
 
   def retryWithBackoffFuture[Out](
                                    future: () => Future[Out],
@@ -86,13 +88,14 @@ object RetryUtils {
                                    message: Throwable => Log.Message = exception => s"$exception",
                                    restartSettings: RestartSettings = defaultRestartSettings,
                                    failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+                                   finalFailureLogLevel: Log.Level = Log.Level.Error,
                                  )(
                                    implicit mat: Materializer,
                                    ec: ExecutionContext,
                                    log: IzLogger,
                                    pos: CodePositionMaterializer
                                  ): Future[Out] =
-    retryWithBackoff(() => Source.future(future()), tag, message, restartSettings, failWithoutRetry).runWith(Sink.head)
+    retryWithBackoff(() => Source.future(future()), tag, message, restartSettings, failWithoutRetry, finalFailureLogLevel).runWith(Sink.head)
 
   def retryWithBackoffSeq[T](
                               future: () => Future[Seq[T]],
@@ -100,11 +103,12 @@ object RetryUtils {
                               message: Throwable => Log.Message = exception => s"$exception",
                               restartSettings: RestartSettings = defaultRestartSettings,
                               failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+                              finalFailureLogLevel: Log.Level = Log.Level.Error,
                             )(
                               implicit mat: Materializer,
                               ec: ExecutionContext,
                               log: IzLogger,
                               pos: CodePositionMaterializer
                             ): Source[T, NotUsed] =
-    retryWithBackoff(() => Source.futureSource(future().map(Source(_))), tag, message, restartSettings, failWithoutRetry)
+    retryWithBackoff(() => Source.futureSource(future().map(Source(_))), tag, message, restartSettings, failWithoutRetry, finalFailureLogLevel)
 }

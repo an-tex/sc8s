@@ -474,6 +474,7 @@ object StreamOps {
         message: Out => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                           implicit mat: Materializer,
                                           ec: ExecutionContext,
@@ -481,7 +482,7 @@ object StreamOps {
                                           pos: CodePositionMaterializer
                                         ): s.Repr[Out2] =
         s.mapAsync(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
 
       def mapAsyncUnorderedRetryWithBackoff[Out2](parallelism: Int)(
@@ -490,6 +491,7 @@ object StreamOps {
         message: Out => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                                    implicit mat: Materializer,
                                                    ec: ExecutionContext,
@@ -497,7 +499,7 @@ object StreamOps {
                                                    pos: CodePositionMaterializer
                                                  ): s.Repr[Out2] =
         s.mapAsyncUnordered(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
     }
 
@@ -546,6 +548,7 @@ object StreamOps {
         message: Out => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                            implicit mat: Materializer,
                                            ec: ExecutionContext,
@@ -553,7 +556,7 @@ object StreamOps {
                                            pos: CodePositionMaterializer
                                          ): s.Repr[F[Out2]] =
         mapAsyncF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
 
       def flatMapAsyncRetryWithBackoffF[Out2](parallelism: Int)(
@@ -562,6 +565,7 @@ object StreamOps {
         message: Out => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                                implicit mat: Materializer,
                                                ec: ExecutionContext,
@@ -569,7 +573,7 @@ object StreamOps {
                                                pos: CodePositionMaterializer
                                              ): s.Repr[F[Out2]] =
         flatMapAsyncF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
 
       def mapAsyncUnorderedRetryWithBackoffF[Out2](parallelism: Int)(
@@ -578,6 +582,7 @@ object StreamOps {
         message: Out => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                                     implicit mat: Materializer,
                                                     ec: ExecutionContext,
@@ -585,7 +590,7 @@ object StreamOps {
                                                     pos: CodePositionMaterializer
                                                   ): s.Repr[F[Out2]] =
         mapAsyncUnorderedF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
 
       def flatMapAsyncUnorderedRetryWithBackoffF[Out2](parallelism: Int)(
@@ -594,6 +599,7 @@ object StreamOps {
         message: Out => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                                         implicit mat: Materializer,
                                                         ec: ExecutionContext,
@@ -601,7 +607,7 @@ object StreamOps {
                                                         pos: CodePositionMaterializer
                                                       ): s.Repr[F[Out2]] =
         flatMapAsyncUnorderedF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
 
       //def groupByF[K](maxSubstreams: Int, f: Out => K): SubFlow[F[Out], Mat, s.Repr, s.Closed] = {
@@ -667,6 +673,7 @@ object StreamOps {
         message: OutB => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                            implicit mat: Materializer,
                                            ec: ExecutionContext,
@@ -674,7 +681,7 @@ object StreamOps {
                                            pos: CodePositionMaterializer
                                          ): s.Repr[F[OutA, Out2]] =
         mapAsyncF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
 
       def flatMapAsyncRetryWithBackoffF[Out2](parallelism: Int)(
@@ -683,6 +690,7 @@ object StreamOps {
         message: OutB => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                                implicit mat: Materializer,
                                                ec: ExecutionContext,
@@ -690,7 +698,7 @@ object StreamOps {
                                                pos: CodePositionMaterializer
                                              ): s.Repr[F[OutA, Out2]] =
         flatMapAsyncF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
 
       def mapAsyncUnorderedRetryWithBackoffF[Out2](parallelism: Int)(
@@ -699,6 +707,7 @@ object StreamOps {
         message: OutB => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                                     implicit mat: Materializer,
                                                     ec: ExecutionContext,
@@ -706,7 +715,7 @@ object StreamOps {
                                                     pos: CodePositionMaterializer
                                                   ): s.Repr[F[OutA, Out2]] =
         mapAsyncUnorderedF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
 
       def flatMapAsyncUnorderedRetryWithBackoffF[Out2](parallelism: Int)(
@@ -715,6 +724,7 @@ object StreamOps {
         message: OutB => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                                         implicit mat: Materializer,
                                                         ec: ExecutionContext,
@@ -722,7 +732,7 @@ object StreamOps {
                                                         pos: CodePositionMaterializer
                                                       ): s.Repr[F[OutA, Out2]] =
         flatMapAsyncUnorderedF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
     }
 
@@ -906,6 +916,7 @@ object StreamOps {
         message: Out => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                           implicit mat: Materializer,
                                           ec: ExecutionContext,
@@ -913,7 +924,7 @@ object StreamOps {
                                           pos: CodePositionMaterializer
                                         ): s.Repr[Out2, Ctx] =
         s.mapAsync(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
     }
 
@@ -947,6 +958,7 @@ object StreamOps {
         message: Out => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                            implicit mat: Materializer,
                                            ec: ExecutionContext,
@@ -954,7 +966,7 @@ object StreamOps {
                                            pos: CodePositionMaterializer
                                          ): s.Repr[F[Out2], Ctx] =
         mapAsyncF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
 
       def flatMapAsyncRetryWithBackoffF[Out2](parallelism: Int)(
@@ -963,6 +975,7 @@ object StreamOps {
         message: Out => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                                implicit mat: Materializer,
                                                ec: ExecutionContext,
@@ -970,7 +983,7 @@ object StreamOps {
                                                pos: CodePositionMaterializer
                                              ): s.Repr[F[Out2], Ctx] =
         flatMapAsyncF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
     }
 
@@ -1008,6 +1021,7 @@ object StreamOps {
         message: OutB => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                            implicit mat: Materializer,
                                            ec: ExecutionContext,
@@ -1015,7 +1029,7 @@ object StreamOps {
                                            pos: CodePositionMaterializer
                                          ): s.Repr[F[OutA, Out2], Ctx] =
         mapAsyncF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
 
       def flatMapAsyncRetryWithBackoffF[Out2](parallelism: Int)(
@@ -1024,6 +1038,7 @@ object StreamOps {
         message: OutB => Throwable => Log.Message = _ => exception => s"$exception",
         restartSettings: RestartSettings = RetryUtils.defaultRestartSettings,
         failWithoutRetry: PartialFunction[Throwable, Boolean] = PartialFunction.empty,
+        finalFailureLogLevel: Log.Level = Log.Level.Error,
       )(
                                                implicit mat: Materializer,
                                                ec: ExecutionContext,
@@ -1031,7 +1046,7 @@ object StreamOps {
                                                pos: CodePositionMaterializer
                                              ): s.Repr[F[OutA, Out2], Ctx] =
         flatMapAsyncF(parallelism)({ element =>
-          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry)
+          RetryUtils.retryWithBackoffFuture(() => f(element), tag, message(element), restartSettings, failWithoutRetry, finalFailureLogLevel)
         })
     }
 
